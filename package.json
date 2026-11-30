@@ -1,0 +1,37 @@
+{
+  "name": "aerocity-stand-service",
+  "version": "1.4.2",
+  "description": "Aerocity International Airport — stand allocation service (take-home assignment)",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --hot src/server.ts",
+    "start": "bun run src/server.ts",
+    "db:migrate": "bun run src/db/migrate.ts up",
+    "db:reset": "bun run src/db/migrate.ts reset",
+    "db:seed": "bun run src/db/seed.ts",
+    "db:prod-sim": "bun run src/db/migrate.ts prod-sim",
+    "test": "TZ=UTC vitest run",
+    "test:watch": "TZ=UTC vitest watch",
+    "lint": "eslint src __tests__",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.33.0",
+    "hono": "^4.7.11",
+    "postgres": "^3.4.7",
+    "zod": "^3.25.56"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^8.33.1",
+    "@typescript-eslint/parser": "^8.33.1",
+    "bun-types": "latest",
+    "eslint": "^9.28.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3",
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "bun": ">=1.0.0"
+  }
+}

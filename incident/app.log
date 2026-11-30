@@ -1,0 +1,108 @@
+# aerocity-stands application log — excerpt attached to INC-204 by Ravi.
+# Filtered to: process starts, and every write request touching the flights
+# named in the ticket (plus a few neighbours). All times UTC.
+2026-11-02T00:58:40.006Z INFO req=- [deploy] aerocity-stands v1.4.0 started host=aia-ops-01 TZ=Asia/Singapore port=8080
+2026-11-09T19:02:13.551Z INFO req=- [deploy] aerocity-stands v1.4.1 started host=aia-ops-01 TZ=Asia/Singapore port=8080
+2026-11-11T22:10:03.380Z INFO req=51be POST /flights client=aodb-feed
+2026-11-11T22:10:03.381Z INFO req=51be body={"flightNumber":"MR692","flightType":"arrival","aircraftId":"ac-14","standId":"B3","blockStart":"2026-11-14T15:00:00","blockEnd":"2026-11-14T16:00:00"}
+2026-11-11T22:10:03.402Z INFO req=51be conflict-check stand=B3 window=2026-11-14T07:00:00.000Z/2026-11-14T08:00:00.000Z found=0
+2026-11-11T22:10:03.412Z INFO req=51be insert flight=f-ac692 stand=B3
+2026-11-11T22:10:03.414Z INFO req=51be -> 201
+2026-11-12T22:10:02.841Z INFO req=0c7d POST /flights client=aodb-feed
+2026-11-12T22:10:02.842Z INFO req=0c7d body={"flightNumber":"MR690","flightType":"arrival","aircraftId":"ac-13","standId":"B4","blockStart":"2026-11-15T09:00:00","blockEnd":"2026-11-15T10:00:00"}
+2026-11-12T22:10:02.861Z INFO req=0c7d conflict-check stand=B4 window=2026-11-15T01:00:00.000Z/2026-11-15T02:00:00.000Z found=0
+2026-11-12T22:10:02.870Z INFO req=0c7d insert flight=f-ac690 stand=B4
+2026-11-12T22:10:02.872Z INFO req=0c7d -> 201
+2026-11-16T03:02:11.730Z INFO req=- [deploy] aerocity-stands v1.4.2 started host=stands-7f9c4d-x2kqp TZ=(unset) port=8080
+2026-11-16T03:02:11.912Z INFO req=- [deploy] aerocity-stands v1.4.2 started host=stands-7f9c4d-m8rtz TZ=(unset) port=8080
+2026-11-16T08:31:00.190Z INFO req=77a3 POST /flights client=ops-ui/ctrl-03
+2026-11-16T08:31:00.191Z INFO req=77a3 body={"flightNumber":"AC600","flightType":"arrival","aircraftId":"ac-08","standId":"C1","blockStart":"2026-11-21T15:00:00+08:00","blockEnd":"2026-11-21T17:00:00+08:00"}
+2026-11-16T08:31:00.207Z INFO req=77a3 conflict-check stand=C1 window=2026-11-21T07:00:00.000Z/2026-11-21T09:00:00.000Z found=0
+2026-11-16T08:31:00.214Z INFO req=77a3 insert flight=f-ac600 stand=C1
+2026-11-16T08:31:00.216Z INFO req=77a3 -> 201
+2026-11-17T02:15:10.637Z INFO req=e2f1 POST /flights client=ops-ui/ctrl-07
+2026-11-17T02:15:10.638Z INFO req=e2f1 body={"flightNumber":"AC120","flightType":"arrival","aircraftId":"ac-10","standId":"B3","blockStart":"2026-11-21T12:30:00+08:00","blockEnd":"2026-11-21T13:30:00+08:00"}
+2026-11-17T02:15:10.652Z INFO req=e2f1 conflict-check stand=B3 window=2026-11-21T04:30:00.000Z/2026-11-21T05:30:00.000Z found=0
+2026-11-17T02:15:10.660Z INFO req=e2f1 insert flight=f-ac120 stand=B3
+2026-11-17T02:15:10.662Z INFO req=e2f1 -> 201
+2026-11-17T05:02:31.070Z INFO req=4b90 POST /flights client=ops-ui/ctrl-03
+2026-11-17T05:02:31.071Z INFO req=4b90 body={"flightNumber":"AC455","flightType":"arrival","aircraftId":"ac-11","standId":"B4","blockStart":"2026-11-21T12:00:00+08:00","blockEnd":"2026-11-21T13:00:00+08:00"}
+2026-11-17T05:02:31.086Z INFO req=4b90 conflict-check stand=B4 window=2026-11-21T04:00:00.000Z/2026-11-21T05:00:00.000Z found=0
+2026-11-17T05:02:31.094Z INFO req=4b90 insert flight=f-ac455 stand=B4
+2026-11-17T05:02:31.096Z INFO req=4b90 -> 201
+2026-11-17T05:40:18.280Z INFO req=d3c8 POST /flights client=ops-ui/ctrl-12
+2026-11-17T05:40:18.281Z INFO req=d3c8 body={"flightNumber":"AC301","flightType":"arrival","aircraftId":"ac-05","standId":"A1L","blockStart":"2026-11-21T13:00:00+08:00","blockEnd":"2026-11-21T14:00:00+08:00"}
+2026-11-17T05:40:18.294Z INFO req=d3c8 conflict-check stand=A1L window=2026-11-21T05:00:00.000Z/2026-11-21T06:00:00.000Z found=0
+2026-11-17T05:40:18.301Z INFO req=d3c8 insert flight=f-ac301 stand=A1L
+2026-11-17T05:40:18.303Z INFO req=d3c8 -> 201
+2026-11-17T05:41:02.722Z INFO req=19af POST /flights client=ops-ui/ctrl-12
+2026-11-17T05:41:02.723Z INFO req=19af body={"flightNumber":"AC302","flightType":"arrival","aircraftId":"ac-06","standId":"A1R","blockStart":"2026-11-21T13:00:00+08:00","blockEnd":"2026-11-21T14:00:00+08:00"}
+2026-11-17T05:41:02.738Z INFO req=19af conflict-check stand=A1R window=2026-11-21T05:00:00.000Z/2026-11-21T06:00:00.000Z found=0
+2026-11-17T05:41:02.745Z INFO req=19af insert flight=f-ac302 stand=A1R
+2026-11-17T05:41:02.747Z INFO req=19af -> 201
+2026-11-18T03:20:15.404Z INFO req=b6d4 DELETE /flights/f-ac600 client=ops-ui/ctrl-03
+2026-11-18T03:20:15.419Z INFO req=b6d4 cancel flight=f-ac600
+2026-11-18T03:20:15.420Z INFO req=b6d4 -> 204
+2026-11-18T06:00:41.288Z INFO req=f08e DELETE /flights/f-ac900 client=ops-ui/ctrl-07
+2026-11-18T06:00:41.300Z INFO req=f08e cancel flight=f-ac900
+2026-11-18T06:00:41.301Z INFO req=f08e -> 204
+2026-11-18T06:20:17.431Z INFO req=2a6c POST /flights client=ops-ui/ctrl-07
+2026-11-18T06:20:17.432Z INFO req=2a6c body={"flightNumber":"AC901","flightType":"arrival","aircraftId":"ac-06","standId":"B2","blockStart":"2026-11-22T09:00:00+08:00","blockEnd":"2026-11-22T10:00:00+08:00"}
+2026-11-18T06:20:17.447Z INFO req=2a6c conflict-check stand=B2 window=2026-11-22T01:00:00.000Z/2026-11-22T02:00:00.000Z found=0
+2026-11-18T06:20:17.455Z INFO req=2a6c insert flight=f-ac901 stand=B2
+2026-11-18T06:20:17.457Z INFO req=2a6c -> 201
+2026-11-18T07:45:02.893Z INFO req=83d7 POST /flights client=ops-ui/ctrl-12
+2026-11-18T07:45:02.894Z INFO req=83d7 body={"flightNumber":"AC610","flightType":"arrival","aircraftId":"ac-09","standId":"C1","blockStart":"2026-11-21T15:30:00+08:00","blockEnd":"2026-11-21T17:30:00+08:00"}
+2026-11-18T07:45:02.910Z INFO req=83d7 conflict-check stand=C1 window=2026-11-21T07:30:00.000Z/2026-11-21T09:30:00.000Z found=0
+2026-11-18T07:45:02.918Z INFO req=83d7 insert flight=f-ac610 stand=C1
+2026-11-18T07:45:02.920Z INFO req=83d7 -> 201
+2026-11-18T22:10:03.098Z INFO req=6e15 POST /flights client=aodb-feed
+2026-11-18T22:10:03.099Z INFO req=6e15 body={"flightNumber":"MR702","flightType":"arrival","aircraftId":"ac-13","standId":"B3","blockStart":"2026-11-21T14:00:00","blockEnd":"2026-11-21T15:00:00"}
+2026-11-18T22:10:03.119Z INFO req=6e15 conflict-check stand=B3 window=2026-11-21T14:00:00.000Z/2026-11-21T15:00:00.000Z found=0
+2026-11-18T22:10:03.127Z INFO req=6e15 insert flight=f-ac702 stand=B3
+2026-11-18T22:10:03.129Z INFO req=6e15 -> 201
+2026-11-18T22:10:03.952Z INFO req=a9f2 POST /flights client=aodb-feed
+2026-11-18T22:10:03.953Z INFO req=a9f2 body={"flightNumber":"MR704","flightType":"arrival","aircraftId":"ac-14","standId":"B4","blockStart":"2026-11-21T16:00:00","blockEnd":"2026-11-21T17:00:00"}
+2026-11-18T22:10:03.973Z INFO req=a9f2 conflict-check stand=B4 window=2026-11-21T16:00:00.000Z/2026-11-21T17:00:00.000Z found=0
+2026-11-18T22:10:03.981Z INFO req=a9f2 insert flight=f-ac704 stand=B4
+2026-11-18T22:10:03.983Z INFO req=a9f2 -> 201
+2026-11-19T01:05:20.719Z INFO req=c15b POST /flights/f-ac600/restore client=ops-ui/ctrl-03
+2026-11-19T01:05:20.733Z INFO req=c15b restore flight=f-ac600
+2026-11-19T01:05:20.734Z INFO req=c15b -> 200
+2026-11-19T03:29:48.210Z INFO req=3f7a POST /flights/check-allocation client=ops-ui/ctrl-07
+2026-11-19T03:29:48.224Z INFO req=3f7a conflict-check stand=B3 window=2026-11-21T06:00:00.000Z/2026-11-21T07:00:00.000Z found=0
+2026-11-19T03:29:48.225Z INFO req=3f7a -> 200
+2026-11-19T03:30:12.466Z INFO req=90ce POST /flights client=ops-ui/ctrl-07
+2026-11-19T03:30:12.467Z INFO req=90ce body={"flightNumber":"AC130","flightType":"arrival","aircraftId":"ac-12","standId":"B3","blockStart":"2026-11-21T14:00:00+08:00","blockEnd":"2026-11-21T15:00:00+08:00"}
+2026-11-19T03:30:12.481Z INFO req=90ce conflict-check stand=B3 window=2026-11-21T06:00:00.000Z/2026-11-21T07:00:00.000Z found=0
+2026-11-19T03:30:12.488Z INFO req=90ce insert flight=f-ac130 stand=B3
+2026-11-19T03:30:12.490Z INFO req=90ce -> 201
+2026-11-19T05:33:09.180Z INFO req=d7e9 PATCH /flights/f-ac801 client=ops-ui/ctrl-12
+2026-11-19T05:33:09.181Z INFO req=d7e9 body={"blockEnd":"2026-11-22T10:00:00+08:00"}
+2026-11-19T05:33:09.199Z INFO req=d7e9 conflict-check stand=B4 window=2026-11-22T03:00:00.000Z/2026-11-22T02:00:00.000Z found=0
+2026-11-19T05:33:09.208Z INFO req=d7e9 update flight=f-ac801 stand=B4
+2026-11-19T05:33:09.210Z INFO req=d7e9 -> 200
+2026-11-19T06:40:51.633Z INFO req=5c2b POST /flights client=ops-ui/ctrl-12
+2026-11-19T06:40:51.634Z INFO req=5c2b body={"flightNumber":"AC377","flightType":"arrival","aircraftId":"ac-04","standId":"A1","blockStart":"2026-11-21T10:15:00+08:00","blockEnd":"2026-11-21T11:45:00+08:00"}
+2026-11-19T06:40:51.650Z INFO req=5c2b conflict-check stand=A1 window=2026-11-21T02:15:00.000Z/2026-11-21T03:45:00.000Z found=1
+2026-11-19T06:40:51.651Z INFO req=5c2b -> 409
+2026-11-19T06:41:07.198Z INFO req=a41c POST /flights client=ops-ui/ctrl-07
+2026-11-19T06:41:07.199Z INFO req=a41c body={"flightNumber":"AC210","flightType":"arrival","aircraftId":"ac-03","standId":"B2","blockStart":"2026-11-21T10:00:00+08:00","blockEnd":"2026-11-21T11:30:00+08:00"}
+2026-11-19T06:41:07.221Z INFO req=9d02 POST /flights client=ops-ui/ctrl-12
+2026-11-19T06:41:07.222Z INFO req=9d02 body={"flightNumber":"AC377","flightType":"arrival","aircraftId":"ac-04","standId":"B2","blockStart":"2026-11-21T10:15:00+08:00","blockEnd":"2026-11-21T11:45:00+08:00"}
+2026-11-19T06:41:07.226Z INFO req=a41c conflict-check stand=B2 window=2026-11-21T02:00:00.000Z/2026-11-21T03:30:00.000Z found=0
+2026-11-19T06:41:07.229Z INFO req=9d02 conflict-check stand=B2 window=2026-11-21T02:15:00.000Z/2026-11-21T03:45:00.000Z found=0
+2026-11-19T06:41:07.231Z INFO req=a41c insert flight=f-ac210 stand=B2
+2026-11-19T06:41:07.233Z INFO req=a41c -> 201
+2026-11-19T06:41:07.268Z INFO req=9d02 insert flight=f-ac377 stand=B2
+2026-11-19T06:41:07.270Z INFO req=9d02 -> 201
+2026-11-19T09:12:44.101Z INFO req=c7e0 PATCH /flights/f-ac455 client=ops-ui/ctrl-03
+2026-11-19T09:12:44.102Z INFO req=c7e0 body={"standId":"B3"}
+2026-11-19T09:12:44.122Z INFO req=c7e0 conflict-check stand=B4 window=2026-11-21T04:00:00.000Z/2026-11-21T05:00:00.000Z found=0
+2026-11-19T09:12:44.131Z INFO req=c7e0 update flight=f-ac455 stand=B3
+2026-11-19T09:12:44.133Z INFO req=c7e0 -> 200
+2026-11-19T22:10:02.615Z INFO req=17d0 POST /flights client=aodb-feed
+2026-11-19T22:10:02.616Z INFO req=17d0 body={"flightNumber":"MR706","flightType":"arrival","aircraftId":"ac-15","standId":"C1","blockStart":"2026-11-22T09:30:00","blockEnd":"2026-11-22T11:00:00"}
+2026-11-19T22:10:02.636Z INFO req=17d0 conflict-check stand=C1 window=2026-11-22T09:30:00.000Z/2026-11-22T11:00:00.000Z found=0
+2026-11-19T22:10:02.644Z INFO req=17d0 insert flight=f-ac706 stand=C1
+2026-11-19T22:10:02.646Z INFO req=17d0 -> 201
