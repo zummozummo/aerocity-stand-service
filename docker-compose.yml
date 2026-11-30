@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aerocity2-pg
+    environment:
+      POSTGRES_USER: aerocity
+      POSTGRES_PASSWORD: aerocity
+      POSTGRES_DB: aerocity
+    ports:
+      - '55433:5432'
+    volumes:
+      - aerocity2-pgdata:/var/lib/postgresql/data
+volumes:
+  aerocity2-pgdata:
