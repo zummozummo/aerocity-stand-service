@@ -23,7 +23,7 @@ Anything else wrong in production that the ticket does not mention:
 
 Rows 1 to 3 are the only same-stand overlaps in the snapshot. Also fixed:
 browser-timezone times, 500s on bad timestamps, accepted end-before-start, and
-dry-run/write disagreement. Open: wake category is never checked.
+dry-run/write disagreement, unlocked migrations, and the stuck red highlight. Open: wake category.
 
 ## 2. Existing data
 
@@ -55,7 +55,7 @@ I did not add Tomas's browser overlap check (it duplicates the rules).
 Tickets, comments, suggestions, docs or tests that you declined, changed, or
 overrode, and why. Include existing tests you edited or deleted.
 
-- **Edited two tests:** `keeps the card where the controller put it` contradicted board rule 1 (you chose this). `accepts timestamps without an offset` assumed UTC, which depends on the machine (rule 7); it now expects airport local time.
+- **Edited two tests:** `keeps the card where the controller put it` contradicted board rule 1 (your choice). `accepts timestamps without an offset` assumed UTC, which depends on the machine (rule 7); now airport local.
 - **Added a `timeZone` option,** which `AGENTS.md` forbids; README domain rule 7 and board rule 4 require Singapore.
 - **No offset validation:** zoned times are taken as written.
 - **Declined:** Ravi's migration `0002`, Daniel's `window.location.reload()`, and the `<` vs `<=` theory.
@@ -68,7 +68,7 @@ ask and the assumption you built on in the meantime.
 1. Does the AODB feed send Singapore wall-clock times with no offset? Ask Daniel and Meridian's AODB team before deploy. Assumed yes, implemented; MR702 is 06:00 UTC.
 2. Are closure times in `stand_unavailability` UTC or Singapore time? Ask Ravi. Assumed UTC, unverified.
 3. Should wake category be checked against the stand? Ask Farah. Assumed no.
-4. Which flight yields in each overlapping pair? Ask Farah. Assumed none changed yet.
+4. Which flight yields in each overlapping pair? Ask Farah. Assumed none changed.
 5. Should overlaps also be guarded in the database? Ask Ravi. Assumed the application lock suffices.
 
 ## 6. What my tools got wrong
@@ -78,17 +78,15 @@ that you rejected or corrected, and how you noticed. If you did not use one,
 say so.
 
 - My first race test passed on unchanged code, so it proved nothing.
-- I treated the board's flights as production data. They were test fixtures.
+- I took the board's test fixtures for production data.
 - I rewrote `src/routes/flights.ts` in one go.
 
 ## 7. Not done
 
 What you left out or would not ship as it stands, in priority order.
 
-1. Stored AODB rows are still 8 hours off. Ops and Ravi decide any correction; Meridian confirms the feed's timezone first.
+1. Stored AODB rows still 8 hours off. Ops and Ravi decide any correction; Meridian confirms the feed first.
 2. Overlapping production rows. Ops decision per pair.
 3. Wake category check. Needs a decision.
 4. Database overlap guard. Ravi.
-5. Red stand highlight after a cancelled drag. Likely a late dry-run response.
-6. The stand lock also queues M1L and M1R writes.
-7. Concurrency is tested in one process only.
+5. Concurrency tests use two database connections, not two service instances.
