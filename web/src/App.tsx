@@ -1,4 +1,4 @@
-import { useEffect, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import {
   checkAllocation,
   getFlights,
@@ -31,6 +31,9 @@ export function App() {
   const [dragging, setDragging] = useState<Flight | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Counts drags. A dry-run answer that arrives after its drag has ended is
+  // ignored, so it cannot colour a stand after the controller has let go.
+  const dragToken = useRef(0);
 
   useEffect(() => {
     void getStands().then(setStands);
@@ -42,22 +45,29 @@ export function App() {
   function onDragOver(e: DragEvent, stand: Stand) {
     e.preventDefault();
     if (!dragging) return;
+    const token = dragToken.current;
     void checkAllocation({
       standId: stand.id,
       blockStart: dragging.blockStart,
       blockEnd: dragging.blockEnd,
       excludeFlightId: dragging.id,
-    }).then((c) =>
-      setHover({ standId: stand.id, free: c.flightConflicts.length + c.unavailabilities.length === 0 }),
-    );
+    }).then((c) => {
+      if (token !== dragToken.current) return;
+      setHover({ standId: stand.id, free: c.flightConflicts.length + c.unavailabilities.length === 0 });
+    });
+  }
+
+  function endDrag() {
+    dragToken.current += 1;
+    setDragging(null);
+    setHover(null);
   }
 
   function onDrop(e: DragEvent, stand: Stand) {
     e.preventDefault();
     const id = e.dataTransfer.getData('text/plain');
     const flight = flights.find((f) => f.id === id);
-    setDragging(null);
-    setHover(null);
+    endDrag();
     if (flight) move(flight, stand.id);
   }
 
@@ -113,12 +123,10 @@ export function App() {
                   draggable
                   onDragStart={(e) => {
                     e.dataTransfer.setData('text/plain', f.id);
+                    dragToken.current += 1;
                     setDragging(f);
                   }}
-                  onDragEnd={() => {
-                    setDragging(null);
-                    setHover(null);
-                  }}
+                  onDragEnd={endDrag}
                 >
                   <strong>{f.flightNumber}</strong> <span className="type">{f.flightType}</span>
                   <div className="times">{formatBlock(f.blockStart, f.blockEnd)}</div>
