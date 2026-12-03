@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import type { TransactionSql } from 'postgres';
 import { createApp } from '../src/app';
+import { sqlClient } from '../src/db/client';
 import { resetDb } from './fixtures';
 
 const app = createApp();
@@ -252,5 +254,75 @@ describe('input checks', () => {
       }),
     );
     expect(backwards.status).toBe(400);
+  });
+});
+
+// These hold stand locks from a second database connection, the way another
+// service instance's write would, and check what the request does while it waits.
+describe('stand locks across connections', () => {
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  // Runs `work` inside a transaction that holds the given locks until `release`.
+  function hold(locks: string[], work?: (tx: TransactionSql) => Promise<void>) {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const done = sqlClient.begin(async (tx) => {
+      for (const lock of locks) await tx.unsafe(lock);
+      await work?.(tx);
+      await gate;
+    });
+    return { release, done };
+  }
+
+  const shared = (key: string) => `select pg_advisory_xact_lock_shared(hashtext('${key}'))`;
+  const excl = (key: string) => `select pg_advisory_xact_lock(hashtext('${key}'))`;
+
+  it('makes a booking wait while another transaction holds the stand, then refuses it', async () => {
+    const held = hold([excl('S1')], async (tx) => {
+      await tx.unsafe(
+        `insert into flights (id, flight_number, flight_type, aircraft_id, stand_id, block_start, block_end)
+         values ('f-held', 'HELD', 'arrival', 'ac-n2', 'S1', '2026-12-01 02:00:00', '2026-12-01 03:00:00')`,
+      );
+    });
+    await sleep(100);
+
+    const pending = create({ standId: 'S1' });
+    let settled = false;
+    pending.then(() => (settled = true));
+    await sleep(300);
+    expect(settled).toBe(false);
+
+    held.release();
+    await held.done;
+    expect((await pending).res.status).toBe(409);
+  });
+
+  it('lets a booking on one sub-stand proceed while a sibling sub-stand is being written', async () => {
+    // A write on M1L holds M1 shared and M1L exclusive.
+    const held = hold([shared('M1'), excl('M1L')]);
+    await sleep(100);
+
+    const sibling = create({ standId: 'M1R' });
+    const outcome = await Promise.race([sibling, sleep(1000).then(() => 'still waiting')]);
+    held.release();
+    await held.done;
+
+    expect(outcome).not.toBe('still waiting');
+    expect((outcome as { res: Response }).res.status).toBe(201);
+  });
+
+  it('makes a parent-stand booking wait while a sub-stand is being written', async () => {
+    const held = hold([shared('M1'), excl('M1L')]);
+    await sleep(100);
+
+    const parent = create({ standId: 'M1' });
+    let settled = false;
+    parent.then(() => (settled = true));
+    await sleep(300);
+    expect(settled).toBe(false);
+
+    held.release();
+    await held.done;
+    expect((await parent).res.status).toBe(201);
   });
 });
