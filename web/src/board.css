@@ -70,3 +70,15 @@ h1 {
 .flight select {
   font-size: 12px;
 }
+.alert {
+  position: sticky;
+  top: 8px;
+  z-index: 1;
+  background: #fdf2f2;
+  border: 1px solid #d64545;
+  border-radius: 6px;
+  color: #7a1f1f;
+  padding: 8px 12px;
+  margin: 0 0 16px;
+  font-size: 13px;
+}

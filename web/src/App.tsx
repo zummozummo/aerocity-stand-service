@@ -1,16 +1,36 @@
 import { useEffect, useState, type DragEvent } from 'react';
-import { checkAllocation, getFlights, getStands, moveFlight, type Flight, type Stand } from './api';
+import {
+  checkAllocation,
+  getFlights,
+  getStands,
+  moveFlight,
+  type AllocationConflicts,
+  type Flight,
+  type Stand,
+} from './api';
 import { formatBlock } from './time';
 
 type Hover = { standId: string; free: boolean };
 
 const byStart = (a: Flight, b: Flight) => Date.parse(a.blockStart) - Date.parse(b.blockStart);
 
+// What a controller reads when the service says no, or does not answer.
+function describeProblem(flight: Flight, standId: string, conflicts?: AllocationConflicts) {
+  const back = `It is still on ${flight.standId}.`;
+  if (!conflicts) return `${flight.flightNumber} could not move to ${standId}. ${back}`;
+  const reasons = [
+    ...conflicts.flightConflicts.map((f) => `flight ${f.flightNumber}`),
+    ...conflicts.unavailabilities.map((u) => `closure on ${u.standId}: ${u.reason}`),
+  ];
+  return `${flight.flightNumber} cannot move to ${standId}: ${reasons.join('; ')}. ${back}`;
+}
+
 export function App() {
   const [stands, setStands] = useState<Stand[]>([]);
   const [flights, setFlights] = useState<Flight[]>([]);
   const [dragging, setDragging] = useState<Flight | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
     void getStands().then(setStands);
@@ -35,26 +55,43 @@ export function App() {
   function onDrop(e: DragEvent, stand: Stand) {
     e.preventDefault();
     const id = e.dataTransfer.getData('text/plain');
-    // Put the card where the controller dropped it straight away.
-    setFlights((all) => all.map((f) => (f.id === id ? { ...f, standId: stand.id } : f)));
-    void moveFlight(id, stand.id);
+    const flight = flights.find((f) => f.id === id);
     setDragging(null);
     setHover(null);
+    if (flight) move(flight, stand.id);
   }
 
   // The Move menu, for controllers who work from the keyboard.
   function onMenuChange(flight: Flight, standId: string) {
-    if (standId === flight.standId) return;
+    if (standId !== flight.standId) move(flight, standId);
+  }
+
+  // Shows the card on the new stand straight away. When the service answers,
+  // the board holds what the service holds: the saved flight if it accepted the
+  // move, or the card back on its old stand with the reason if it did not.
+  function move(flight: Flight, standId: string) {
+    const from = flight.standId;
+    setProblem(null);
     setFlights((all) => all.map((f) => (f.id === flight.id ? { ...f, standId } : f)));
-    void moveFlight(flight.id, standId).then((saved) =>
-      setFlights((all) => all.map((f) => (f.id === saved.id ? saved : f))),
-    );
+    void moveFlight(flight.id, standId).then((result) => {
+      if (result.ok) {
+        setFlights((all) => all.map((f) => (f.id === result.flight.id ? result.flight : f)));
+        return;
+      }
+      setFlights((all) => all.map((f) => (f.id === flight.id ? { ...f, standId: from } : f)));
+      setProblem(describeProblem(flight, standId, result.conflicts));
+    });
   }
 
   return (
     <main>
       <h1>Aerocity stand board</h1>
       <p className="hint">Drag a flight to another stand, or use its Move menu. Times are airport local.</p>
+      {problem && (
+        <p role="alert" className="alert">
+          {problem}
+        </p>
+      )}
       <div className="board">
         {stands.map((stand) => (
           <section

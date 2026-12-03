@@ -57,11 +57,23 @@ export async function checkAllocation(query: {
   return res.json();
 }
 
-export async function moveFlight(id: string, standId: string): Promise<Flight> {
-  const res = await fetch(`${BASE}/flights/${id}`, {
-    method: 'PATCH',
-    headers,
-    body: JSON.stringify({ standId }),
-  });
-  return res.json();
+// A move is either saved, refused by the service (409, with what is in the way),
+// or failed for another reason (network, 5xx, unexpected reply).
+export type MoveResult =
+  { ok: true; flight: Flight } | { ok: false; conflicts?: AllocationConflicts };
+
+export async function moveFlight(id: string, standId: string): Promise<MoveResult> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}/flights/${id}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ standId }),
+    });
+  } catch {
+    return { ok: false };
+  }
+  if (res.ok) return { ok: true, flight: await res.json() };
+  if (res.status === 409) return { ok: false, conflicts: await res.json() };
+  return { ok: false };
 }

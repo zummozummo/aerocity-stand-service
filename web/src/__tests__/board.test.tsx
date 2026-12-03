@@ -91,13 +91,38 @@ describe('stand board', () => {
     );
   });
 
-  // From the pilot: controllers found it disorienting when a card jumped back
-  // after they had let go of it. The card stays where they put it.
-  it('keeps the card where the controller put it when the service is busy', async () => {
+  // README board rules 1 and 2: a refused move leaves the flight on the stand it
+  // came from, and the controller is told why. This replaces the pilot-era
+  // assertion that a refused card stayed where it was dropped. See DECISIONS.md.
+  it('puts the card back and says why when the service refuses a move', async () => {
     serve(() => json({ error: 'stand_conflict', flightConflicts: [ac455], unavailabilities: [] }, 409));
     render(<App />);
     fireEvent.change(await screen.findByRole('combobox', { name: 'Move AC210 to' }), { target: { value: 'B3' } });
-    await new Promise((r) => setTimeout(r, 50));
-    expect(within(await stand('B3')).queryByRole('article', { name: 'AC210' })).not.toBeNull();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('AC455');
+    expect(within(await stand('B2')).queryByRole('article', { name: 'AC210' })).not.toBeNull();
+    expect(within(await stand('B3')).queryByRole('article', { name: 'AC210' })).toBeNull();
+  });
+
+  it('names the closure reason when a stand is closed', async () => {
+    const closure = {
+      id: 'su-1',
+      standId: 'B3',
+      startAt: '2026-11-21T04:00:00.000Z',
+      endAt: '2026-11-21T05:00:00.000Z',
+      reason: 'jet bridge maintenance',
+    };
+    serve(() => json({ error: 'stand_conflict', flightConflicts: [], unavailabilities: [closure] }, 409));
+    render(<App />);
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Move AC210 to' }), { target: { value: 'B3' } });
+    expect((await screen.findByRole('alert')).textContent).toContain('jet bridge maintenance');
+  });
+
+  it('puts the card back and raises an alert when the service fails', async () => {
+    serve((standId) => (standId === 'B3' ? json({ error: 'boom' }, 500) : json(ac210)));
+    render(<App />);
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Move AC210 to' }), { target: { value: 'B3' } });
+    expect((await screen.findByRole('alert')).textContent).toContain('AC210 could not move to B3');
+    expect(within(await stand('B2')).queryByRole('article', { name: 'AC210' })).not.toBeNull();
   });
 });
