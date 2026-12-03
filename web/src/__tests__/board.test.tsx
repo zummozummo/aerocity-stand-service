@@ -125,4 +125,37 @@ describe('stand board', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('AC210 could not move to B3');
     expect(within(await stand('B2')).queryByRole('article', { name: 'AC210' })).not.toBeNull();
   });
+
+  it('ignores a dry-run answer that arrives after the drag has ended', async () => {
+    serve(() => json(ac210));
+    const served = globalThis.fetch;
+    // Hold the dry run open, so its answer arrives after the drag is over.
+    let answer!: (r: Response) => void;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).endsWith('/flights/check-allocation')) {
+          return new Promise<Response>((r) => (answer = r));
+        }
+        return served(input, init);
+      }),
+    );
+    render(<App />);
+
+    const card = await screen.findByRole('article', { name: 'AC210' });
+    const data = new Map<string, string>();
+    const dataTransfer = {
+      setData: (type: string, value: string) => data.set(type, value),
+      getData: (type: string) => data.get(type) ?? '',
+    };
+    const target = await stand('B3');
+    fireEvent.dragStart(card, { dataTransfer });
+    fireEvent.dragOver(target, { dataTransfer });
+    fireEvent.dragEnd(card);
+    answer(json({ flightConflicts: [ac455], unavailabilities: [] }));
+    await new Promise((r) => setTimeout(r, 20));
+
+    expect(target.className).not.toContain('taken');
+    expect(target.className).not.toContain('free');
+  });
 });

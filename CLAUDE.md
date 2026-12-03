@@ -23,4 +23,5 @@
 - Keep diffs small and reviewable. Don't reformat lines you didn't change.
 - Format with Prettier using `--single-quote --print-width 100`. Don't reformat a file that wasn't already clean with those settings, unless you are changing most of it.
 - No new dependencies in `web/`.
-- Create, move and restore run in a transaction that holds `lockStandGroup` on the target stand's group, and call `findAllocationConflicts` under that lock. Move and restore also take `lockFlight` on the flight first. Cancel takes only `lockFlight`.
+- Create, move and restore run in a transaction that holds `lockStandGroup` on the target stand, and call `findAllocationConflicts` under that lock. A sub-stand takes its parent shared and itself exclusive, so siblings run together. A parent or standalone stand takes itself exclusive. Move and restore also take `lockFlight` on the flight first. Cancel takes only `lockFlight`.
+- Migrations run under a session advisory lock (`src/db/migrate.ts`), so two instances cannot migrate at once.

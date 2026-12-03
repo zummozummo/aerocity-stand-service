@@ -42,23 +42,34 @@ function overlaps(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date): boolean {
 }
 
 /**
- * Takes a transaction-scoped lock on the tarmac group of `standId`, so that
- * two writes to the same tarmac cannot both check and then both insert. The
- * key is the parent stand (or the stand itself), so a parent, its sub-stands
- * and any write touching them all queue on one lock. Released at commit.
- * Must be called inside a transaction, before the conflict check.
+ * Takes transaction-scoped locks so that two writes to the same tarmac cannot
+ * both check and then both insert. Released at commit. Must be called inside a
+ * transaction, before the conflict check.
+ *
+ * - A parent or standalone stand takes its own key exclusively. The parent's
+ *   key is also what its sub-stands share, so an exclusive lock on the parent
+ *   waits for every sub-stand write, and every sub-stand write waits for it.
+ * - A sub-stand takes its parent's key shared, then its own key exclusively.
+ *   Sibling sub-stands hold the parent shared at the same time, so they do not
+ *   queue behind each other. Two writes to the same sub-stand still do.
+ *
+ * Lock order is always parent key, then own key, so these cannot deadlock.
  */
 export async function lockStandGroup(tx: DB | Tx, standId: string): Promise<void> {
   const [stand] = await tx.select().from(stands).where(eq(stands.id, standId));
-  const key = stand?.parentStandId ?? standId;
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${key}))`);
+  if (stand?.parentStandId) {
+    await tx.execute(sql`select pg_advisory_xact_lock_shared(hashtext(${stand.parentStandId}))`);
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${stand.id}))`);
+    return;
+  }
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${standId}))`);
 }
 
 /**
  * Serialises writes to one flight, so a move, cancel or restore always reads
  * the flight's latest state. Take this before the stand lock. Every write
- * path takes at most one flight lock and then one stand-group lock, in that
- * order, so the two kinds of lock cannot deadlock.
+ * path takes its flight lock before any stand-group lock, so the two kinds of
+ * lock cannot deadlock.
  */
 export async function lockFlight(tx: DB | Tx, flightId: string): Promise<void> {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'flight:' + flightId}))`);

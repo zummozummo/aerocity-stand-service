@@ -51,18 +51,38 @@ export async function loadSnapshot() {
   console.log('[seed] production snapshot loaded');
 }
 
+// Two instances starting together must not migrate at the same time. A session
+// lock on one reserved connection serialises every command. Postgres drops it
+// if the process dies, so it cannot be left behind.
+const MIGRATION_LOCK = 'aerocity:migrations';
+
+async function withMigrationLock(fn: () => Promise<void>) {
+  const conn = await sqlClient.reserve();
+  try {
+    await conn`SELECT pg_advisory_lock(hashtext(${MIGRATION_LOCK}))`;
+    await fn();
+  } finally {
+    await conn`SELECT pg_advisory_unlock(hashtext(${MIGRATION_LOCK}))`;
+    conn.release();
+  }
+}
+
 async function main() {
   const command = process.argv[2] ?? 'up';
   if (command === 'up') {
-    await up();
+    await withMigrationLock(() => up());
   } else if (command === 'reset') {
-    await dropEverything();
-    await up();
+    await withMigrationLock(async () => {
+      await dropEverything();
+      await up();
+    });
   } else if (command === 'prod-sim') {
-    await dropEverything();
-    await up((file) => file <= PRODUCTION_HEAD);
-    await loadSnapshot();
-    await up();
+    await withMigrationLock(async () => {
+      await dropEverything();
+      await up((file) => file <= PRODUCTION_HEAD);
+      await loadSnapshot();
+      await up();
+    });
   } else {
     throw new Error(`unknown command: ${command}`);
   }
