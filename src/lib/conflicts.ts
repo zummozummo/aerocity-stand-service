@@ -1,5 +1,5 @@
-import { and, eq, inArray, isNull } from 'drizzle-orm';
-import type { DB } from '../db/client';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import type { DB, Tx } from '../db/client';
 import {
   flights,
   stands,
@@ -27,7 +27,7 @@ export interface AllocationConflicts {
  *   sub     -> itself + its parent   (the sibling sub-stand is independent)
  *   regular -> itself
  */
-async function relatedStandIds(db: DB, standId: string): Promise<string[]> {
+async function relatedStandIds(db: DB | Tx, standId: string): Promise<string[]> {
   const [stand] = await db.select().from(stands).where(eq(stands.id, standId));
   if (!stand) return [standId];
   if (stand.parentStandId) return [stand.id, stand.parentStandId];
@@ -42,12 +42,35 @@ function overlaps(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date): boolean {
 }
 
 /**
+ * Takes a transaction-scoped lock on the tarmac group of `standId`, so that
+ * two writes to the same tarmac cannot both check and then both insert. The
+ * key is the parent stand (or the stand itself), so a parent, its sub-stands
+ * and any write touching them all queue on one lock. Released at commit.
+ * Must be called inside a transaction, before the conflict check.
+ */
+export async function lockStandGroup(tx: DB | Tx, standId: string): Promise<void> {
+  const [stand] = await tx.select().from(stands).where(eq(stands.id, standId));
+  const key = stand?.parentStandId ?? standId;
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${key}))`);
+}
+
+/**
+ * Serialises writes to one flight, so a move, cancel or restore always reads
+ * the flight's latest state. Take this before the stand lock. Every write
+ * path takes at most one flight lock and then one stand-group lock, in that
+ * order, so the two kinds of lock cannot deadlock.
+ */
+export async function lockFlight(tx: DB | Tx, flightId: string): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'flight:' + flightId}))`);
+}
+
+/**
  * Everything that prevents `q.standId` from being used for the given window.
  * This is the single place the conflict rules live — every write path should
  * go through it.
  */
 export async function findAllocationConflicts(
-  db: DB,
+  db: DB | Tx,
   q: AllocationQuery,
 ): Promise<AllocationConflicts> {
   const standIds = await relatedStandIds(db, q.standId);

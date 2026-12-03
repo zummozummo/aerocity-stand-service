@@ -8,3 +8,4 @@ const connectionString =
 export const sqlClient = postgres(connectionString, { max: 10, onnotice: () => {} });
 export const db = drizzle(sqlClient, { schema });
 export type DB = typeof db;
+export type Tx = Parameters<Parameters<DB['transaction']>[0]>[0];
